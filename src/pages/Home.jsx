@@ -3,6 +3,8 @@ import HeroVideo from "../components/HeroVideo";
 import LocationBanner from "../components/LocationBanner";
 import IndiaMap from "../components/IndiaMap";
 import DestinationExplorer from "../components/DestinationExplorer";
+import IndiaCircuits from "../components/IndiaCircuits";
+import CompareDestinations from "../components/CompareDestinations";
 import FestivalCalendar from "../components/FestivalCalendar";
 import TripCostEstimator from "../components/TripCostEstimator";
 import { Sparkles, Compass, CloudSun, Calendar, ArrowRight } from "lucide-react";
@@ -29,7 +31,13 @@ export default function Home() {
       {/* 4. India Destination Explorer */}
       <DestinationExplorer initialQuery={searchFilter} />
 
-      {/* 5. Smart Bharat Trip Cost Estimator (₹ INR) */}
+      {/* 5. Signature Multi-City Indian Circuits */}
+      <IndiaCircuits />
+
+      {/* 6. Side-by-Side Destination Comparison */}
+      <CompareDestinations />
+
+      {/* 7. Smart Bharat Trip Cost Estimator (₹ INR) */}
       <TripCostEstimator />
 
       {/* 6. Indian Cultural & Festival Calendar */}

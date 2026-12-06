@@ -104,6 +104,10 @@ export default function DestinationDetail() {
         <img
           src={heroImage}
           alt={destination.name}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1920&q=80";
+          }}
           className="w-full h-full object-cover object-center scale-105 transition-transform duration-1000"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#080B11] via-slate-950/60 to-slate-950/40" />
