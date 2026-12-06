@@ -1,7 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { requestBrowserLocation, reverseGeocode } from "../services/locationService";
+import { requestBrowserLocation } from "../services/locationService";
+import { DESTINATIONS } from "../data/destinations";
 
 const TravelContext = createContext(null);
+const VALID_DEST_IDS = new Set(DESTINATIONS.map((d) => d.id));
+const DEFAULT_INDIA_FAVORITES = ["varanasi-kashi", "jaipur-rajasthan", "kerala-backwaters"];
 
 export function TravelProvider({ children }) {
   // 1. User Location state
@@ -18,13 +21,20 @@ export function TravelProvider({ children }) {
   const [locationError, setLocationError] = useState(null);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
-  // 2. Favorites state
+  // 2. Favorites state (auto-migrated to valid India destination IDs)
   const [favorites, setFavorites] = useState(() => {
     try {
       const saved = localStorage.getItem("terra_favorites");
-      return saved ? JSON.parse(saved) : ["kyoto-japan", "amalfi-italy"];
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((id) => VALID_DEST_IDS.has(id));
+          return valid.length > 0 ? valid : DEFAULT_INDIA_FAVORITES;
+        }
+      }
+      return DEFAULT_INDIA_FAVORITES;
     } catch {
-      return ["kyoto-japan", "amalfi-italy"];
+      return DEFAULT_INDIA_FAVORITES;
     }
   });
 
@@ -42,7 +52,6 @@ export function TravelProvider({ children }) {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatDestination, setChatDestination] = useState(null);
 
-  // Save favorites to localStorage
   useEffect(() => {
     try {
       localStorage.setItem("terra_favorites", JSON.stringify(favorites));
@@ -51,7 +60,6 @@ export function TravelProvider({ children }) {
     }
   }, [favorites]);
 
-  // Save location to localStorage
   useEffect(() => {
     if (userLocation) {
       try {
@@ -62,7 +70,6 @@ export function TravelProvider({ children }) {
     }
   }, [userLocation]);
 
-  // Save itinerary to localStorage
   useEffect(() => {
     if (activeItinerary) {
       try {
@@ -98,7 +105,7 @@ export function TravelProvider({ children }) {
   const setManualLocation = (cityObj) => {
     setUserLocation({
       name: cityObj.name,
-      country: cityObj.country,
+      country: cityObj.country || "India",
       displayName: cityObj.displayName,
       lat: cityObj.lat,
       lon: cityObj.lon,

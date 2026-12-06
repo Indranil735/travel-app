@@ -1,24 +1,24 @@
 /**
- * Location Awareness Service
+ * Location Awareness Service - India Edition
  * Handles browser geolocation, reverse geocoding, distance calculation (Haversine formula),
- * and manual city search for users who deny permission or explore from elsewhere.
+ * and manual city search tailored across Indian cities and states.
  */
 
-const PRESET_CITIES = [
-  { name: "New York", country: "United States", lat: 40.7128, lon: -74.0060 },
-  { name: "London", country: "United Kingdom", lat: 51.5074, lon: -0.1278 },
-  { name: "Tokyo", country: "Japan", lat: 35.6762, lon: 139.6503 },
-  { name: "Paris", country: "France", lat: 48.8566, lon: 2.3522 },
-  { name: "Sydney", country: "Australia", lat: -33.8688, lon: 151.2093 },
-  { name: "San Francisco", country: "United States", lat: 37.7749, lon: -122.4194 },
-  { name: "Berlin", country: "Germany", lat: 52.5200, lon: 13.4050 },
-  { name: "Singapore", country: "Singapore", lat: 1.3521, lon: 103.8198 },
-  { name: "Dubai", country: "United Arab Emirates", lat: 25.2048, lon: 55.2708 },
-  { name: "Toronto", country: "Canada", lat: 43.6532, lon: -79.3832 },
-  { name: "Bengaluru", country: "India", lat: 12.9716, lon: 77.5946 },
-  { name: "Mumbai", country: "India", lat: 19.0760, lon: 72.8777 },
-  { name: "Delhi", country: "India", lat: 28.6139, lon: 77.2090 },
-  { name: "São Paulo", country: "Brazil", lat: -23.5505, lon: -46.6333 },
+const PRESET_INDIAN_CITIES = [
+  { name: "New Delhi", country: "India", state: "Delhi", lat: 28.6139, lon: 77.2090 },
+  { name: "Mumbai", country: "India", state: "Maharashtra", lat: 19.0760, lon: 72.8777 },
+  { name: "Bengaluru", country: "India", state: "Karnataka", lat: 12.9716, lon: 77.5946 },
+  { name: "Kolkata", country: "India", state: "West Bengal", lat: 22.5726, lon: 88.3639 },
+  { name: "Chennai", country: "India", state: "Tamil Nadu", lat: 13.0827, lon: 80.2707 },
+  { name: "Hyderabad", country: "India", state: "Telangana", lat: 17.3850, lon: 78.4867 },
+  { name: "Pune", country: "India", state: "Maharashtra", lat: 18.5204, lon: 73.8567 },
+  { name: "Ahmedabad", country: "India", state: "Gujarat", lat: 23.0225, lon: 72.5714 },
+  { name: "Jaipur", country: "India", state: "Rajasthan", lat: 26.9124, lon: 75.7873 },
+  { name: "Kochi", country: "India", state: "Kerala", lat: 9.9312, lon: 76.2673 },
+  { name: "Chandigarh", country: "India", state: "Punjab/Haryana", lat: 30.7333, lon: 76.7794 },
+  { name: "Lucknow", country: "India", state: "Uttar Pradesh", lat: 26.8467, lon: 80.9462 },
+  { name: "Varanasi", country: "India", state: "Uttar Pradesh", lat: 25.3176, lon: 82.9739 },
+  { name: "Guwahati", country: "India", state: "Assam", lat: 26.1445, lon: 91.7362 },
 ];
 
 /**
@@ -40,16 +40,16 @@ export function calculateDistance(lat1, lon1, lat2, lon2) {
 }
 
 /**
- * Format distance in human-friendly string (km or mi)
+ * Format distance in human-friendly string (km)
  */
 export function formatDistance(km) {
   if (km === null || km === undefined) return null;
-  if (km < 10) return "Near you";
-  return `${km.toLocaleString()} km away`;
+  if (km < 15) return "Nearby you";
+  return `${km.toLocaleString()} km from you`;
 }
 
 /**
- * Reverse geocode latitude and longitude to City / Country
+ * Reverse geocode latitude and longitude to City / State / Country
  */
 export async function reverseGeocode(lat, lon) {
   try {
@@ -65,12 +65,14 @@ export async function reverseGeocode(lat, lon) {
         data.address?.village ||
         data.address?.state_district ||
         data.address?.state ||
-        "Your Location";
-      const country = data.address?.country || "";
+        "India";
+      const state = data.address?.state || "";
+      const country = data.address?.country || "India";
       return {
         name: city,
+        state: state,
         country: country,
-        displayName: country ? `${city}, ${country}` : city,
+        displayName: state ? `${city}, ${state}` : `${city}, ${country}`,
         lat,
         lon
       };
@@ -81,7 +83,8 @@ export async function reverseGeocode(lat, lon) {
 
   return {
     name: "Detected Location",
-    country: "",
+    state: "",
+    country: "India",
     displayName: "Current Location",
     lat,
     lon
@@ -121,40 +124,40 @@ export function requestBrowserLocation() {
 }
 
 /**
- * Search cities worldwide (via Nominatim + Preset fallbacks)
+ * Search Indian cities (via Nominatim + Preset Indian cities)
  */
 export async function searchCities(query) {
   if (!query || query.trim().length < 2) return [];
   const q = query.toLowerCase().trim();
 
   // 1. Check matching presets first
-  const matchedPresets = PRESET_CITIES.filter(
-    (c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
+  const matchedPresets = PRESET_INDIAN_CITIES.filter(
+    (c) => c.name.toLowerCase().includes(q) || (c.state && c.state.toLowerCase().includes(q))
   );
 
   // 2. Fetch live geocoding results
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1`,
+      `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&q=${encodeURIComponent(query)}&limit=6&addressdetails=1`,
       { headers: { "Accept-Language": "en" } }
     );
     if (res.ok) {
       const data = await res.json();
       const liveResults = data.map((item) => ({
         name: item.address?.city || item.address?.town || item.display_name.split(",")[0],
-        country: item.address?.country || "",
-        displayName: item.display_name,
+        state: item.address?.state || "",
+        country: "India",
+        displayName: item.display_name.split(",").slice(0, 3).join(","),
         lat: parseFloat(item.lat),
         lon: parseFloat(item.lon)
       }));
 
-      // Combine and deduplicate
       const combined = [...liveResults];
       for (const p of matchedPresets) {
         if (!combined.some((c) => c.name.toLowerCase() === p.name.toLowerCase())) {
           combined.push({
             ...p,
-            displayName: `${p.name}, ${p.country}`
+            displayName: `${p.name}, ${p.state}`
           });
         }
       }
@@ -166,6 +169,6 @@ export async function searchCities(query) {
 
   return matchedPresets.map((p) => ({
     ...p,
-    displayName: `${p.name}, ${p.country}`
+    displayName: `${p.name}, ${p.state}`
   }));
 }

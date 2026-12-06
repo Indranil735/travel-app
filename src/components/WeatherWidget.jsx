@@ -9,7 +9,6 @@ import {
   CloudFog,
   Wind,
   Droplets,
-  Thermometer,
   Calendar,
   Radio
 } from "lucide-react";
@@ -31,7 +30,7 @@ export default function WeatherWidget({ coordinates, locationName }) {
           setWeather(data);
           setLoading(false);
         }
-      } catch (err) {
+      } catch {
         if (active) setLoading(false);
       }
     }
@@ -96,13 +95,13 @@ export default function WeatherWidget({ coordinates, locationName }) {
         <div className="flex items-center rounded-lg bg-white/5 p-0.5 border border-white/10 text-[11px] font-semibold">
           <button
             onClick={() => setUnit("C")}
-            className={`px-2 py-0.5 rounded ${unit === "C" ? "bg-[#E0A96D] text-slate-950 shadow" : "text-slate-400 hover:text-white"}`}
+            className={`px-2 py-0.5 rounded ${unit === "C" ? "theme-accent-bg shadow" : "text-slate-400 hover:text-white"}`}
           >
             °C
           </button>
           <button
             onClick={() => setUnit("F")}
-            className={`px-2 py-0.5 rounded ${unit === "F" ? "bg-[#E0A96D] text-slate-950 shadow" : "text-slate-400 hover:text-white"}`}
+            className={`px-2 py-0.5 rounded ${unit === "F" ? "theme-accent-bg shadow" : "text-slate-400 hover:text-white"}`}
           >
             °F
           </button>
@@ -142,7 +141,7 @@ export default function WeatherWidget({ coordinates, locationName }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <Wind className="w-4 h-4 text-[#E0A96D]" />
+          <Wind className="w-4 h-4 theme-accent-text" />
           <div>
             <span className="text-[10px] uppercase text-slate-500 block">Wind Speed</span>
             <span className="font-semibold text-white">{weather.windSpeed} km/h</span>
@@ -154,7 +153,7 @@ export default function WeatherWidget({ coordinates, locationName }) {
       {weather.forecast && weather.forecast.length > 0 && (
         <div>
           <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">
-            <Calendar className="w-3.5 h-3.5 text-[#E0A96D]" />
+            <Calendar className="w-3.5 h-3.5 theme-accent-text" />
             <span>Upcoming Outlook</span>
           </div>
 

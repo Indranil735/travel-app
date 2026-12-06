@@ -46,7 +46,7 @@ export default function ItineraryViewer({ itinerary, onRegenerate }) {
 
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 relative z-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E0A96D]/20 text-[#E0A96D] text-xs font-semibold uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-badge text-xs font-semibold uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{itinerary.generatedBy || "AI Generated Itinerary"}</span>
             </div>
@@ -95,7 +95,7 @@ export default function ItineraryViewer({ itinerary, onRegenerate }) {
             {onRegenerate && (
               <button
                 onClick={onRegenerate}
-                className="px-4 py-2.5 rounded-xl bg-[#E0A96D] text-slate-950 hover:bg-[#D49857] text-xs font-semibold flex items-center gap-2 transition-all shadow-md"
+                className="px-4 py-2.5 rounded-xl theme-accent-bg text-xs font-semibold flex items-center gap-2 transition-all shadow-md"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Adjust Parameters</span>
@@ -111,7 +111,7 @@ export default function ItineraryViewer({ itinerary, onRegenerate }) {
               <span className="text-slate-500 uppercase tracking-wider text-[10px] font-semibold">
                 Est. Daily Budget:
               </span>
-              <span className="font-semibold text-[#E0A96D] bg-[#E0A96D]/10 px-2.5 py-1 rounded-md">
+              <span className="font-semibold theme-badge px-2.5 py-1 rounded-md">
                 {itinerary.estimatedDailyBudget}
               </span>
             </div>
@@ -144,7 +144,7 @@ export default function ItineraryViewer({ itinerary, onRegenerate }) {
               onClick={() => setSelectedDay(day.dayNumber)}
               className={`px-5 py-3 rounded-2xl text-xs font-semibold transition-all flex flex-col items-start min-w-[130px] border ${
                 selectedDay === day.dayNumber
-                  ? "bg-[#E0A96D] text-slate-950 border-[#E0A96D] shadow-lg shadow-[#E0A96D]/20 scale-102"
+                  ? "theme-accent-bg shadow-lg scale-102 border-transparent"
                   : "glass-panel text-slate-300 border-white/10 hover:border-white/20 hover:text-white"
               }`}
             >
@@ -164,7 +164,7 @@ export default function ItineraryViewer({ itinerary, onRegenerate }) {
         
         {/* Day Header */}
         <div className="border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2 text-xs text-[#E0A96D] uppercase tracking-wider font-semibold mb-1">
+          <div className="flex items-center gap-2 text-xs theme-accent-text uppercase tracking-wider font-semibold mb-1">
             <Calendar className="w-3.5 h-3.5" />
             <span>Day {currentDayData.dayNumber} of {itinerary.days.length}</span>
           </div>
@@ -283,12 +283,12 @@ export default function ItineraryViewer({ itinerary, onRegenerate }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-white/10">
           
           {currentDayData.diningSuggestion && (
-            <div className="p-4 rounded-2xl bg-[#E0A96D]/5 border border-[#E0A96D]/20 flex items-start gap-3 text-xs">
-              <div className="w-8 h-8 rounded-lg bg-[#E0A96D]/20 flex items-center justify-center flex-shrink-0">
-                <Utensils className="w-4 h-4 text-[#E0A96D]" />
+            <div className="p-4 rounded-2xl theme-badge flex items-start gap-3 text-xs">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                <Utensils className="w-4 h-4 theme-accent-text" />
               </div>
               <div>
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-[#E0A96D] block mb-0.5">
+                <span className="text-[10px] uppercase tracking-wider font-semibold theme-accent-text block mb-0.5">
                   Dining Recommendation
                 </span>
                 <h5 className="font-bold text-white text-sm">

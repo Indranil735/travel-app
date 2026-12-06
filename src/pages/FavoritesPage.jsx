@@ -1,44 +1,41 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Heart, Compass, Sparkles, Calendar, ArrowRight, Trash2 } from "lucide-react";
+import { Heart, Compass, Calendar, ArrowRight, Trash2 } from "lucide-react";
 import { useTravel } from "../context/TravelContext";
 import { DESTINATIONS } from "../data/destinations";
 import DestinationCard from "../components/DestinationCard";
 import ItineraryViewer from "../components/ItineraryViewer";
 
 export default function FavoritesPage() {
-  const { favorites, toggleFavorite, activeItinerary, setActiveItinerary } = useTravel();
+  const { favorites, activeItinerary, setActiveItinerary } = useTravel();
 
   const savedDestinations = DESTINATIONS.filter((d) => favorites.includes(d.id));
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-left space-y-16">
-      
-      {/* 1. Header */}
       <div>
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-semibold uppercase tracking-wider mb-3 border border-rose-500/30">
           <Heart className="w-3.5 h-3.5 fill-rose-400" />
-          <span>Personal Sanctuary Collection</span>
+          <span>Personal Bharat Collection</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight">
-          Saved Destinations & Itineraries
+          Saved Indian Sanctuaries &amp; Itineraries
         </h1>
         <p className="text-sm sm:text-base text-slate-400 font-light mt-2 max-w-2xl">
-          Quickly review your bookmarked destinations with live weather readings and access your saved day-by-day itineraries.
+          Review your bookmarked Indian destinations with live weather readings and access your saved day-by-day plans.
         </p>
       </div>
 
-      {/* 2. Saved Destinations Section */}
       <div>
         <div className="flex items-center justify-between mb-8 border-b border-white/10 pb-4">
           <h2 className="font-serif text-2xl font-bold text-white">
-            Bookmarked Destinations ({savedDestinations.length})
+            Bookmarked Sanctuaries ({savedDestinations.length})
           </h2>
           <Link
             to="/"
-            className="text-xs text-[#E0A96D] hover:underline flex items-center gap-1 font-medium"
+            className="text-xs theme-accent-text hover:underline flex items-center gap-1 font-medium"
           >
-            <span>Discover more destinations</span>
+            <span>Explore more of India</span>
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
@@ -56,25 +53,24 @@ export default function FavoritesPage() {
             </div>
             <h3 className="font-serif text-xl font-bold text-white mb-2">No Saved Destinations Yet</h3>
             <p className="text-xs text-slate-400 mb-6 leading-relaxed">
-              Browse our portfolio of destinations and click the heart icon on any card to save it to your wishlist.
+              Browse our 12 Indian sanctuaries and click the heart icon on any card to save it here.
             </p>
             <Link
               to="/"
-              className="px-6 py-3 rounded-full bg-[#E0A96D] text-slate-950 font-semibold text-xs hover:bg-[#D49857] transition-all inline-flex items-center gap-2"
+              className="px-6 py-3 rounded-full theme-accent-bg font-semibold text-xs transition-all inline-flex items-center gap-2"
             >
               <Compass className="w-3.5 h-3.5" />
-              <span>Browse Destinations</span>
+              <span>Browse India</span>
             </Link>
           </div>
         )}
       </div>
 
-      {/* 3. Saved Itinerary Section */}
       {activeItinerary && (
         <div>
           <div className="flex items-center justify-between mb-8 border-b border-white/10 pb-4">
             <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-[#E0A96D]" />
+              <Calendar className="w-5 h-5 theme-accent-text" />
               <h2 className="font-serif text-2xl font-bold text-white">
                 Saved AI Travel Itinerary
               </h2>
@@ -91,7 +87,6 @@ export default function FavoritesPage() {
           <ItineraryViewer itinerary={activeItinerary} />
         </div>
       )}
-
     </div>
   );
 }

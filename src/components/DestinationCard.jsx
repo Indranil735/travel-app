@@ -10,11 +10,9 @@ export default function DestinationCard({ destination }) {
   const { userLocation, toggleFavorite, isFavorite, openChatForDestination } = useTravel();
   const [weather, setWeather] = useState(null);
   const [imageUrl, setImageUrl] = useState(destination.heroFallbackImage);
-  const [imgLoading, setImgLoading] = useState(true);
 
   const favorited = isFavorite(destination.id);
 
-  // 1. Fetch live weather for this destination
   useEffect(() => {
     let isMounted = true;
     async function loadWeather() {
@@ -35,18 +33,14 @@ export default function DestinationCard({ destination }) {
     };
   }, [destination]);
 
-  // 2. Fetch dynamic image
   useEffect(() => {
     let isMounted = true;
     async function loadImage() {
       try {
         const url = await fetchDynamicImage(destination.heroImageQuery, destination.heroFallbackImage);
-        if (isMounted) {
-          setImageUrl(url);
-          setImgLoading(false);
-        }
+        if (isMounted) setImageUrl(url);
       } catch {
-        if (isMounted) setImgLoading(false);
+        // Fallback already set
       }
     }
     loadImage();
@@ -55,7 +49,6 @@ export default function DestinationCard({ destination }) {
     };
   }, [destination]);
 
-  // Distance from user
   const distanceKm = userLocation
     ? calculateDistance(
         userLocation.lat,
@@ -65,7 +58,6 @@ export default function DestinationCard({ destination }) {
       )
     : null;
 
-  // Weather icon selector
   const renderWeatherIcon = () => {
     if (!weather) return <Sun className="w-3.5 h-3.5 text-amber-400 animate-pulse" />;
     const cond = weather.condition.toLowerCase();
@@ -77,8 +69,7 @@ export default function DestinationCard({ destination }) {
   };
 
   return (
-    <div className="group relative rounded-2xl overflow-hidden glass-panel border border-white/10 hover:border-[#E0A96D]/40 transition-all duration-500 flex flex-col h-full hover:-translate-y-1.5 shadow-xl hover:shadow-2xl hover:shadow-[#E0A96D]/10">
-      
+    <div className="group relative rounded-2xl overflow-hidden glass-panel border border-white/10 hover:border-[var(--theme-accent-glow)] transition-all duration-500 flex flex-col h-full hover:-translate-y-1.5 shadow-xl">
       {/* Top Image Container */}
       <div className="relative h-64 w-full overflow-hidden bg-slate-900">
         <img
@@ -91,14 +82,16 @@ export default function DestinationCard({ destination }) {
 
         {/* Top Floating Badges */}
         <div className="absolute top-3 inset-x-3 flex items-center justify-between z-10">
-          {/* Live Weather Badge (Requirement 05) */}
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-dropdown text-xs font-semibold text-white shadow-md border border-white/15">
             {renderWeatherIcon()}
             <span>{weather ? `${weather.temp}°C` : "Loading..."}</span>
-            {weather && <span className="text-[10px] text-slate-300 font-normal hidden sm:inline">· {weather.condition}</span>}
+            {weather && (
+              <span className="text-[10px] text-slate-300 font-normal hidden sm:inline">
+                · {weather.condition}
+              </span>
+            )}
           </div>
 
-          {/* Favorite Bookmark Button */}
           <button
             onClick={(e) => {
               e.preventDefault();
@@ -114,15 +107,15 @@ export default function DestinationCard({ destination }) {
           </button>
         </div>
 
-        {/* Distance Badge & Category (Requirement 04) */}
+        {/* Distance Badge & Category */}
         <div className="absolute bottom-3 inset-x-3 flex items-center justify-between z-10 text-xs">
-          <span className="px-2.5 py-1 rounded-full bg-[#E0A96D]/20 text-[#E0A96D] font-medium border border-[#E0A96D]/30 backdrop-blur-md">
+          <span className="px-2.5 py-1 rounded-full theme-badge font-medium backdrop-blur-md">
             {destination.category}
           </span>
 
           {distanceKm !== null && (
             <span className="flex items-center gap-1 px-2.5 py-1 rounded-full glass-panel text-[11px] text-slate-300 font-medium">
-              <MapPin className="w-3 h-3 text-[#E0A96D]" />
+              <MapPin className="w-3 h-3 theme-accent-text" />
               {formatDistance(distanceKm)}
             </span>
           )}
@@ -132,27 +125,23 @@ export default function DestinationCard({ destination }) {
       {/* Card Body */}
       <div className="p-5 flex flex-col flex-grow justify-between text-left">
         <div>
-          {/* Destination Name & Country */}
-          <div className="flex items-baseline justify-between mb-1">
-            <h3 className="font-serif text-2xl font-bold text-white group-hover:text-[#E0A96D] transition-colors">
+          <div className="flex items-baseline justify-between gap-2 mb-1">
+            <h3 className="font-serif text-2xl font-bold text-white transition-colors truncate">
               {destination.name}
             </h3>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-medium">
-              {destination.country}
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-medium flex-shrink-0">
+              {destination.state}
             </span>
           </div>
 
-          {/* Tagline */}
-          <p className="text-xs text-[#E0A96D] italic mb-3 font-serif">
+          <p className="text-xs theme-accent-text italic mb-3 font-serif">
             "{destination.tagline}"
           </p>
 
-          {/* Short snippet */}
           <p className="text-xs text-slate-300 line-clamp-2 mb-4 leading-relaxed">
             {destination.overview}
           </p>
 
-          {/* Famous Places preview chips (Requirement 03) */}
           <div className="mb-4">
             <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
               Curated Highlights ({destination.famousPlaces?.length || 0})
@@ -179,7 +168,7 @@ export default function DestinationCard({ destination }) {
         <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
           <Link
             to={`/destination/${destination.id}`}
-            className="flex-1 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-[#E0A96D] text-white hover:text-slate-950 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+            className="flex-1 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-[var(--theme-accent)] text-white hover:text-slate-950 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
           >
             <span>Explore Details</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -187,16 +176,14 @@ export default function DestinationCard({ destination }) {
 
           <button
             onClick={() => openChatForDestination(destination)}
-            className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-[#E0A96D] text-xs font-medium border border-white/10 transition-all flex items-center gap-1"
+            className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white text-xs font-medium border border-white/10 transition-all flex items-center gap-1"
             title="Ask AI about this destination"
           >
-            <Compass className="w-3.5 h-3.5 text-[#E0A96D]" />
+            <Compass className="w-3.5 h-3.5 theme-accent-text" />
             <span className="hidden sm:inline">Ask AI</span>
           </button>
         </div>
-
       </div>
-
     </div>
   );
 }

@@ -4,8 +4,10 @@
 
 @layer base {
   :root {
-    --luxury-gold: #E0A96D;
-    --luxury-gold-hover: #D49857;
+    --theme-accent: #E0A96D;
+    --theme-accent-hover: #CCA162;
+    --theme-accent-glow: rgba(224, 169, 109, 0.25);
+    --theme-badge-bg: rgba(224, 169, 109, 0.15);
     --luxury-dark: #080B11;
   }
 
@@ -27,6 +29,34 @@
     text-align: left;
     border: none;
   }
+}
+
+/* Custom dynamic theme utility classes */
+.theme-accent-text {
+  color: var(--theme-accent);
+}
+
+.theme-accent-bg {
+  background-color: var(--theme-accent);
+  color: #080B11;
+}
+
+.theme-accent-bg:hover {
+  background-color: var(--theme-accent-hover);
+}
+
+.theme-badge {
+  background-color: var(--theme-badge-bg);
+  color: var(--theme-accent);
+  border: 1px solid var(--theme-accent-glow);
+}
+
+.theme-border {
+  border-color: var(--theme-accent-glow);
+}
+
+.theme-glow-shadow {
+  box-shadow: 0 10px 30px -10px var(--theme-accent-glow);
 }
 
 /* Custom design aesthetics */
@@ -67,7 +97,7 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(224, 169, 109, 0.5);
+  background: var(--theme-accent);
 }
 
 /* Text balance for editorial headlines */
